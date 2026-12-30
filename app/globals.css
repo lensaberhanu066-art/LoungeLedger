@@ -87,3 +87,24 @@ button { cursor: pointer; }
 .session-actions button:hover { background: #f3f7f4; }
 .session-actions .session-notice { color: #9a4f38; max-width: 260px; }
 @media (max-width: 700px) { .session-bar { align-items: start; gap: 12px; padding: 12px 20px; }.session-bar > div:first-child { align-items: start; flex-direction: column; gap: 4px; }.session-actions { align-items: end; flex-direction: column; }.session-actions .session-notice { text-align: right; } }
+.student-panel { overflow: hidden; }
+.student-panel-header { align-items: end; gap: 18px; }
+.student-search { color: #638173; display: grid; font-family: Arial, sans-serif; font-size: 10px; font-weight: 700; gap: 5px; width: min(100%, 260px); }
+.student-search input, .student-form input:not([type="hidden"]) { background: #fff; border: 1px solid #dce5df; border-radius: 6px; color: #243d32; font-family: Arial, sans-serif; font-size: 12px; outline-color: #75a98a; padding: 10px 12px; width: 100%; }
+.student-editor { background: #f7faf8; border-block: 1px solid var(--line); padding: 20px 22px; }
+.student-editor h3 { color: #234538; font-size: 15px; margin: 0 0 15px; }
+.student-form { align-items: end; display: flex; flex-wrap: wrap; gap: 12px; }
+.student-form label { color: #638173; display: grid; flex: 1 1 200px; font-family: Arial, sans-serif; font-size: 10px; font-weight: 700; gap: 6px; }
+.student-form label span { color: #91a197; display: inline; font-weight: 400; }
+.student-form-actions { align-items: center; display: flex; gap: 12px; }
+.student-form-actions .primary-button { min-height: 37px; }
+.student-form-actions button:disabled, .student-edit:disabled { cursor: wait; opacity: .7; }
+.student-cancel, .student-edit { background: transparent; border: 0; color: #578b70; font-family: Arial, sans-serif; font-size: 11px; padding: 8px; }
+.student-message, .student-empty { font-family: Arial, sans-serif; font-size: 12px; margin: 0; padding: 15px 22px; }
+.student-message.error { background: #fff7ed; color: #805d3f; }
+.student-message.success { background: #eff8f1; color: #477a5e; }
+.student-empty { color: var(--muted); text-align: center; }
+.student-table { min-width: 520px; }
+.student-table td:last-child, .student-table th:last-child { text-align: right; width: 80px; }
+.student-table td:first-child { align-items: center; }
+@media (max-width: 700px) { .student-panel-header { align-items: stretch; }.student-search { width: 100%; }.student-form { align-items: stretch; flex-direction: column; }.student-form-actions { justify-content: flex-start; } }

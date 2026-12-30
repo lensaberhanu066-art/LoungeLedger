@@ -62,12 +62,12 @@ end
 $$;
 ```
 
-The script uses the Supabase SQL Editor, which has database administrator access; do not use it to create student or transaction records while those should remain fake. The dashboard itself keeps sample student and transaction data in the browser and does not write those records to Supabase.
+The script uses the Supabase SQL Editor, which has database administrator access. The app now stores student names and optional phone numbers in `public.students`; the server gets `lounge_id` from the signed-in user's membership, and the existing row-level security policies restrict access to that lounge. Debt and payment transactions are not connected yet, so student balances display as `$0.00`.
 
 ## Sign in
 
 Staff sign in at `/login` using the accounts you created. The app checks the Supabase session and the `members` table before showing protected pages, then reads the lounge name from `lounges`. Use **Sign out** in the top bar to end a session. `/signup` redirects to the sign-in page; new accounts must be created by an administrator in Supabase.
 
-To test access, open the dashboard in a private/incognito window before signing in (it should redirect to `/login`), then sign in as each staff user. Both should see the same lounge name. A valid Auth user who is not in `members` should see a message asking the lounge owner to link the account.
+To test access, open the dashboard in a private/incognito window before signing in (it should redirect to `/login`), then sign in as each staff user. Both should see the same lounge name and student list. Add a student as one user, then reload as the other user to confirm the record is shared. Try editing the name and phone and searching by either value. A valid Auth user who is not in `members` should see a message asking the lounge owner to link the account.
 
 The browser uses only the Supabase project URL and publishable key. These are public client settings; never put a service-role key or other secret in a `NEXT_PUBLIC_` variable. `.env.local` is ignored by Git. Keep any actual secret in server-only configuration and do not add it to `.env.example`.
