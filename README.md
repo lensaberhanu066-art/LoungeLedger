@@ -21,7 +21,7 @@ The browser client in `lib/supabase/client.ts` reads only `NEXT_PUBLIC_SUPABASE_
 
 ## Database setup
 
-Paste and run `supabase/migrations/20261230000000_create_lounge_ledger.sql` once in the Supabase SQL Editor. It creates the lounge, member, student, and transaction tables, their access policies, and a `student_balances` view that calculates balances from non-voided transactions.
+Paste and run `supabase/migrations/20261230000000_create_lounge_ledger.sql` once in the Supabase SQL Editor. Then run `supabase/migrations/20261231010000_add_transaction_recorder_and_payment_guard.sql`. The second migration records each transaction's staff email, rejects overpayments in the database even if two staff submit at once, and tightens the update policy so a transaction can only be voided, not unvoided. Voided entries remain in history but are excluded from the `student_balances` view. Transactions cannot be edited or deleted. The migration does not weaken row-level security.
 
 ## Staff accounts and lounge setup
 
@@ -62,12 +62,12 @@ end
 $$;
 ```
 
-The script uses the Supabase SQL Editor, which has database administrator access. The app now stores student names and optional phone numbers in `public.students`; the server gets `lounge_id` from the signed-in user's membership, and the existing row-level security policies restrict access to that lounge. Debt and payment transactions are not connected yet, so student balances display as `$0.00`.
+The script uses the Supabase SQL Editor, which has database administrator access. The app stores student names, optional phone numbers, and debt/payment entries in Supabase. It gets `lounge_id` from the signed-in user's membership and relies on row-level security to restrict records to that lounge. Amounts are entered in birr and stored as integer cents.
 
 ## Sign in
 
 Staff sign in at `/login` using the accounts you created. The app checks the Supabase session and the `members` table before showing protected pages, then reads the lounge name from `lounges`. Use **Sign out** in the top bar to end a session. `/signup` redirects to the sign-in page; new accounts must be created by an administrator in Supabase.
 
-To test access, open the dashboard in a private/incognito window before signing in (it should redirect to `/login`), then sign in as each staff user. Both should see the same lounge name and student list. Add a student as one user, then reload as the other user to confirm the record is shared. Try editing the name and phone and searching by either value. A valid Auth user who is not in `members` should see a message asking the lounge owner to link the account.
+To test access, open the dashboard in a private/incognito window before signing in (it should redirect to `/login`), then sign in as each staff user. Both should see the same lounge name and student list. Add a student as one user, then reload as the other user to confirm the record is shared. Try recording a debt, then a smaller payment; the balance should decrease. Try an overpayment and confirm it is rejected. Void an entry and confirm it remains visible but no longer changes the balance. Student dates use the Africa/Addis_Ababa timezone. A valid Auth user who is not in `members` should see a message asking the lounge owner to link the account.
 
 The browser uses only the Supabase project URL and publishable key. These are public client settings; never put a service-role key or other secret in a `NEXT_PUBLIC_` variable. `.env.local` is ignored by Git. Keep any actual secret in server-only configuration and do not add it to `.env.example`.

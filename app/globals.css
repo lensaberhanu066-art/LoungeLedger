@@ -108,3 +108,41 @@ button { cursor: pointer; }
 .student-table td:last-child, .student-table th:last-child { text-align: right; width: 80px; }
 .student-table td:first-child { align-items: center; }
 @media (max-width: 700px) { .student-panel-header { align-items: stretch; }.student-search { width: 100%; }.student-form { align-items: stretch; flex-direction: column; }.student-form-actions { justify-content: flex-start; } }
+.student-link { color: #30473e; text-decoration: none; }
+.student-link:hover { color: #578b70; text-decoration: underline; }
+.student-balance-card { align-items: center; background: #e0f0e3; border: 1px solid #cfe6d4; border-radius: 9px; display: flex; justify-content: space-between; margin-bottom: 22px; padding: 22px; }
+.student-balance-card .eyebrow { margin: 0 0 7px; }
+.student-balance-card strong { color: #234538; display: block; font-size: 30px; }
+.student-balance-card > p { color: #6b8c78; font-family: Arial, sans-serif; font-size: 11px; margin: 0; }
+.student-ledger-grid { align-items: start; display: grid; gap: 22px; grid-template-columns: minmax(280px, .75fr) minmax(0, 1.5fr); }
+.transaction-form { display: grid; gap: 14px; padding: 0 22px 22px; }
+.transaction-form label { color: #638173; display: grid; font-family: Arial, sans-serif; font-size: 10px; font-weight: 700; gap: 6px; }
+.transaction-form label span { color: #91a197; font-weight: 400; }
+.transaction-form input, .transaction-form select, .transaction-form textarea { background: #fff; border: 1px solid #dce5df; border-radius: 6px; color: #243d32; font-family: Arial, sans-serif; font-size: 12px; outline-color: #75a98a; padding: 10px 12px; width: 100%; }
+.transaction-form textarea { resize: vertical; }
+.transaction-form .primary-button { justify-content: center; min-height: 40px; }
+.transaction-history { min-width: 0; }
+.transaction-list { border-top: 1px solid #edf1ef; }
+.transaction-entry { border-bottom: 1px solid #edf1ef; padding: 17px 22px; }
+.transaction-entry:last-child { border-bottom: 0; }
+.transaction-entry.voided { background: #f8f9f8; opacity: .7; }
+.transaction-entry-main, .transaction-entry-meta { align-items: center; display: flex; justify-content: space-between; }
+.transaction-type { color: #30473e; font-family: Arial, sans-serif; font-size: 12px; }
+.transaction-entry-main p { color: var(--muted); font-family: Arial, sans-serif; font-size: 11px; margin: 5px 0 0; overflow-wrap: anywhere; }
+.transaction-amount { color: #30473e; font-family: Arial, sans-serif; font-size: 14px; white-space: nowrap; }
+.voided .transaction-amount, .voided .transaction-type { text-decoration: line-through; }
+.voided-label { background: #ecefed; border-radius: 10px; color: #6d7872; font-family: Arial, sans-serif; font-size: 9px; margin-left: 8px; padding: 4px 7px; }
+.transaction-entry-meta { color: #91a197; flex-wrap: wrap; font-family: Arial, sans-serif; font-size: 9px; gap: 7px 14px; margin-top: 12px; }
+.transaction-entry-meta button { background: transparent; border: 0; color: #a0523d; font-size: 10px; padding: 4px; }
+.transaction-entry-meta button:disabled { cursor: wait; opacity: .7; }
+.student-back-link { color: #578b70; font-family: Arial, sans-serif; font-size: 11px; text-decoration: none; }
+.student-back-link:hover { text-decoration: underline; }
+@media (max-width: 850px) { .student-ledger-grid { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .student-balance-card { align-items: start; flex-direction: column; gap: 12px; }.transaction-entry-main { align-items: start; gap: 12px; }.transaction-amount { font-size: 12px; }.student-back-link { white-space: nowrap; } }
+.student-row-actions { align-items: center; display: flex; justify-content: flex-end; gap: 8px; }
+.student-debt-shortcut { background: #e7f3e9; border-radius: 5px; color: #477a5e; font-family: Arial, sans-serif; font-size: 10px; font-weight: 700; padding: 8px 9px; text-decoration: none; white-space: nowrap; }
+.student-debt-shortcut:hover { background: #d7eadb; }
+.student-transaction-actions { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 22px 20px; }
+.student-transaction-actions .outline-button { margin: 0; width: auto; }
+.transaction-form h4 { color: #30473e; font-family: Arial, sans-serif; font-size: 12px; margin: 0; }
+.transaction-form .primary-button:disabled { cursor: not-allowed; opacity: .65; }

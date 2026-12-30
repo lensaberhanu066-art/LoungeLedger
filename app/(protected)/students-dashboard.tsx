@@ -1,23 +1,21 @@
 "use client";
 
 import { type FormEvent, useRef, useState } from "react";
+import Link from "next/link";
 import { saveStudent } from "./student-actions";
+import { formatBirrCents } from "../../lib/ledger-format";
 
 type Student = {
   id: string;
   name: string;
   phone: string | null;
+  balanceCents: number;
 };
 
 type StudentsDashboardProps = {
   initialError: string | null;
   initialStudents: Student[];
 };
-
-const currency = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
 
 export default function StudentsDashboard({
   initialError,
@@ -40,6 +38,11 @@ export default function StudentsDashboard({
       (student.phone ?? "").toLowerCase().includes(searchText)
     );
   });
+  const totalOutstandingCents = students.reduce(
+    (total, student) => total + Math.max(student.balanceCents, 0),
+    0,
+  );
+  const studentsOwing = students.filter((student) => student.balanceCents > 0).length;
 
   function startEditing(student: Student) {
     setEditingId(student.id);
@@ -74,14 +77,18 @@ export default function StudentsDashboard({
       }
 
       setStudents((current) => {
-        const alreadyListed = current.some(
+        const existingStudent = current.find(
           (student) => student.id === result.student.id,
         );
-        const updated = alreadyListed
+        const savedStudent = {
+          ...result.student,
+          balanceCents: existingStudent?.balanceCents ?? 0,
+        };
+        const updated = existingStudent
           ? current.map((student) =>
-              student.id === result.student.id ? result.student : student,
+              student.id === savedStudent.id ? savedStudent : student,
             )
-          : [...current, result.student];
+          : [...current, savedStudent];
         return updated.sort((first, second) =>
           first.name.localeCompare(second.name),
         );
@@ -141,6 +148,26 @@ export default function StudentsDashboard({
               </p>
             </div>
           </div>
+
+          {!initialError && (
+            <div className="stats-grid">
+              <div className="stat-card dark-card">
+                <span className="stat-icon">Br</span>
+                <p>Total outstanding</p>
+                <strong>{formatBirrCents(totalOutstandingCents)}</strong>
+              </div>
+              <div className="stat-card">
+                <span className="stat-icon green">◷</span>
+                <p>Students with a balance</p>
+                <strong>{studentsOwing}</strong>
+              </div>
+              <div className="stat-card">
+                <span className="stat-icon orange">♧</span>
+                <p>Total students</p>
+                <strong>{students.length}</strong>
+              </div>
+            </div>
+          )}
 
           <section className="panel student-panel" aria-labelledby="student-list-heading">
             <div className="panel-header student-panel-header">
@@ -227,7 +254,7 @@ export default function StudentsDashboard({
                     <tr>
                       <th>Name</th>
                       <th>Phone</th>
-                      <th>Balance</th>
+                      <th>Balance (Birr)</th>
                       <th><span className="sr-only">Actions</span></th>
                     </tr>
                   </thead>
@@ -238,20 +265,33 @@ export default function StudentsDashboard({
                           <span className="student-avatar" aria-hidden="true">
                             {student.name.slice(0, 1).toUpperCase()}
                           </span>
-                          <strong>{student.name}</strong>
+                          <Link
+                            className="student-link"
+                            href={`/students/${student.id}`}
+                          >
+                            <strong>{student.name}</strong>
+                          </Link>
                         </td>
                         <td>{student.phone || "—"}</td>
-                        <td><strong>{currency.format(0)}</strong></td>
+                        <td><strong>{formatBirrCents(student.balanceCents)}</strong></td>
                         <td>
-                          <button
-                            aria-label={`Edit ${student.name}`}
-                            className="student-edit"
-                            disabled={isSaving}
-                            onClick={() => startEditing(student)}
-                            type="button"
-                          >
-                            Edit
-                          </button>
+                          <div className="student-row-actions">
+                            <Link
+                              className="student-debt-shortcut"
+                              href={`/students/${student.id}?action=debt`}
+                            >
+                              Add debt
+                            </Link>
+                            <button
+                              aria-label={`Edit ${student.name}`}
+                              className="student-edit"
+                              disabled={isSaving}
+                              onClick={() => startEditing(student)}
+                              type="button"
+                            >
+                              Edit
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}

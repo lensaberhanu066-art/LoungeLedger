@@ -32,19 +32,41 @@ export default async function Home() {
     redirect("/login?error=not-member");
   }
 
-  const { data: students, error: studentsError } = await supabase
-    .from("students")
-    .select("id, name, phone")
-    .eq("lounge_id", membership.lounge_id)
-    .order("name", { ascending: true });
+  const [{ data: students, error: studentsError }, { data: balances, error: balancesError }] =
+    await Promise.all([
+      supabase
+        .from("students")
+        .select("id, name, phone")
+        .eq("lounge_id", membership.lounge_id)
+        .order("name", { ascending: true }),
+      supabase
+        .from("student_balances")
+        .select("student_id, balance_cents")
+        .eq("lounge_id", membership.lounge_id),
+    ]);
+
+  const balanceByStudentId = new Map(
+    (balances ?? []).map((balance) => [
+      balance.student_id,
+      Number(balance.balance_cents),
+    ]),
+  );
+  const missingBalance = (students ?? []).some(
+    (student) => !balanceByStudentId.has(student.id),
+  );
+  const loadError =
+    studentsError?.message ??
+    balancesError?.message ??
+    (missingBalance ? "Could not load a balance for every student." : null);
 
   return (
     <StudentsDashboard
-      initialError={studentsError?.message ?? null}
+      initialError={loadError}
       initialStudents={(students ?? []).map((student) => ({
         id: student.id,
         name: student.name,
         phone: student.phone,
+        balanceCents: balanceByStudentId.get(student.id) ?? 0,
       }))}
     />
   );
