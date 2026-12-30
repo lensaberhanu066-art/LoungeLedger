@@ -2,24 +2,53 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
+import { useRouter } from "next/navigation";
+import { getSupabaseClient } from "../lib/supabase/client";
 
 type AuthScreenProps = {
-  mode: "login" | "signup";
+  initialNotice?: string;
 };
 
-export default function AuthScreen({ mode }: AuthScreenProps) {
-  const isSignup = mode === "signup";
-  const [notice, setNotice] = useState("");
+export default function AuthScreen({ initialNotice = "" }: AuthScreenProps) {
+  const router = useRouter();
+  const [notice, setNotice] = useState(initialNotice);
+  const [isSigningIn, setIsSigningIn] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setNotice("Authentication is not connected yet. Your details have not been sent.");
+    setNotice("");
+    setIsSigningIn(true);
+
+    const formData = new FormData(event.currentTarget);
+    const email = String(formData.get("email") ?? "");
+    const password = String(formData.get("password") ?? "");
+
+    try {
+      const { error } = await getSupabaseClient().auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) {
+        setNotice(error.message);
+        return;
+      }
+
+      router.replace("/");
+      router.refresh();
+    } catch (error) {
+      setNotice(
+        error instanceof Error ? error.message : "Unable to sign in right now.",
+      );
+    } finally {
+      setIsSigningIn(false);
+    }
   }
 
   return (
     <main className="auth-page">
       <section className="auth-story" aria-label="About LoungeLedger">
-        <Link className="brand auth-brand" href="/">
+        <Link className="brand auth-brand" href="/login">
           <span className="brand-mark">L</span>
           LoungeLedger
         </Link>
@@ -41,34 +70,20 @@ export default function AuthScreen({ mode }: AuthScreenProps) {
 
       <section className="auth-panel">
         <div className="auth-form-wrap">
-          <Link className="auth-mobile-brand" href="/">
+          <Link className="auth-mobile-brand" href="/login">
             <span className="brand-mark">L</span>
             LoungeLedger
           </Link>
-          <p className="eyebrow accent">{isSignup ? "GET STARTED" : "WELCOME BACK"}</p>
-          <h2>{isSignup ? "Create your account" : "Sign in to your account"}</h2>
-          <p className="auth-description">
-            {isSignup
-              ? "Bring your student store ledger into one clear view."
-              : "Pick up right where you left off."}
-          </p>
+          <p className="eyebrow accent">WELCOME BACK</p>
+          <h2>Sign in to your account</h2>
+          <p className="auth-description">Pick up right where you left off.</p>
 
           <form className="auth-form" onSubmit={handleSubmit}>
-            {isSignup && (
-              <label>
-                Your name
-                <input
-                  autoComplete="name"
-                  name="name"
-                  placeholder="Jordan Reed"
-                  required
-                />
-              </label>
-            )}
             <label>
               Work email
               <input
                 autoComplete="email"
+                id="email"
                 name="email"
                 placeholder="you@school.edu"
                 required
@@ -78,22 +93,16 @@ export default function AuthScreen({ mode }: AuthScreenProps) {
             <label>
               Password
               <input
-                autoComplete={isSignup ? "new-password" : "current-password"}
-                minLength={8}
+                autoComplete="current-password"
+                id="password"
                 name="password"
-                placeholder="At least 8 characters"
+                placeholder="Your password"
                 required
                 type="password"
               />
             </label>
-            {isSignup && (
-              <label className="auth-checkbox">
-                <input name="updates" type="checkbox" />
-                <span>Send me occasional product updates.</span>
-              </label>
-            )}
-            <button className="auth-submit" type="submit">
-              {isSignup ? "Create account" : "Sign in"}
+            <button className="auth-submit" disabled={isSigningIn} type="submit">
+              {isSigningIn ? "Signing in…" : "Sign in"}
               <span aria-hidden="true">→</span>
             </button>
             {notice && (
@@ -104,12 +113,8 @@ export default function AuthScreen({ mode }: AuthScreenProps) {
           </form>
 
           <p className="auth-switch">
-            {isSignup ? "Already have an account?" : "New to LoungeLedger?"}{" "}
-            <Link href={isSignup ? "/login" : "/signup"}>
-              {isSignup ? "Sign in" : "Create an account"}
-            </Link>
+            Need access? Contact your lounge administrator.
           </p>
-          <Link className="auth-back" href="/">← Back to dashboard</Link>
         </div>
       </section>
     </main>

@@ -65,6 +65,7 @@ button { cursor: pointer; }
 .auth-submit:hover { background: #2b594c; }
 .auth-submit span { font-size: 18px; font-weight: 400; }
 .auth-notice { background: #fff7ed; border: 1px solid #f1dfca; border-radius: 6px; color: #805d3f; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.5; margin: 0; padding: 11px 12px; }
+.auth-submit:disabled, .session-actions button:disabled { cursor: wait; opacity: .7; }
 .auth-switch { color: #718079; font-family: Arial, sans-serif; font-size: 12px; margin: 24px 0 0; text-align: center; }
 .auth-switch a, .auth-back { color: #477a5e; font-weight: 700; text-decoration: none; }
 .auth-switch a:hover, .auth-back:hover { text-decoration: underline; }
@@ -76,3 +77,13 @@ button { cursor: pointer; }
   .auth-panel { padding: 34px 24px; }
   .auth-mobile-brand { align-items: center; color: var(--ink); display: flex; font-size: 17px; font-weight: 700; gap: 9px; margin-bottom: 48px; text-decoration: none; }
 }
+.session-bar { align-items: center; background: #fff; border-bottom: 1px solid var(--line); display: flex; font-family: Arial, sans-serif; justify-content: space-between; padding: 12px 5.5%; }
+.session-bar > div:first-child { align-items: baseline; display: flex; flex-wrap: wrap; gap: 5px 12px; }
+.session-bar .eyebrow { margin: 0; }
+.session-bar strong { color: var(--ink); font-size: 13px; }
+.session-bar span { color: var(--muted); font-size: 11px; }
+.session-actions { align-items: center; display: flex; gap: 12px; }
+.session-actions button { background: #fff; border: 1px solid #cbd9d1; border-radius: 6px; color: var(--ink); font-size: 11px; padding: 8px 11px; }
+.session-actions button:hover { background: #f3f7f4; }
+.session-actions .session-notice { color: #9a4f38; max-width: 260px; }
+@media (max-width: 700px) { .session-bar { align-items: start; gap: 12px; padding: 12px 20px; }.session-bar > div:first-child { align-items: start; flex-direction: column; gap: 4px; }.session-actions { align-items: end; flex-direction: column; }.session-actions .session-notice { text-align: right; } }

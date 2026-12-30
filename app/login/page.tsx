@@ -6,6 +6,16 @@ export const metadata: Metadata = {
   description: "Sign in to your LoungeLedger account.",
 };
 
-export default function LoginPage() {
-  return <AuthScreen mode="login" />;
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
+  const initialNotice =
+    error === "not-member"
+      ? "Your account is not linked to a lounge yet. Ask your lounge owner to add you."
+      : undefined;
+
+  return <AuthScreen initialNotice={initialNotice} />;
 }

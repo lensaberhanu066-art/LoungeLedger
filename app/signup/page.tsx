@@ -1,11 +1,5 @@
-import type { Metadata } from "next";
-import AuthScreen from "../auth-screen";
-
-export const metadata: Metadata = {
-  title: "Create an account | LoungeLedger",
-  description: "Create your LoungeLedger account.",
-};
+import { redirect } from "next/navigation";
 
 export default function SignupPage() {
-  return <AuthScreen mode="signup" />;
+  redirect("/login");
 }
